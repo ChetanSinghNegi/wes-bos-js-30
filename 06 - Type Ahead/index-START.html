@@ -1,23 +1,64 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Type Ahead 👀</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="https://fav.farm/🔥" />
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Type Ahead 👀</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="https://fav.farm/🔥" />
+  </head>
+  <body>
+    <form class="search-form">
+      <input type="text" class="search" placeholder="City or State" />
+      <ul class="suggestions">
+        <li>Filter for a city</li>
+        <li>or a state</li>
+      </ul>
+    </form>
+    <script>
+      // fetching data
+      const endpoint =
+        "https://gist.githubusercontent.com/Miserlou/c5cd8364bf9b2420bb29/raw/2bf258763cdddd704f8ffd3ea9a3e81d25e2c6f6/cities.json";
+      let data = [];
+      const fetchData = async () => {
+        const res = await fetch(endpoint);
+        const dataJson = await res.json();
+        data = dataJson;
+      };
+      fetchData();
 
-  <form class="search-form">
-    <input type="text" class="search" placeholder="City or State">
-    <ul class="suggestions">
-      <li>Filter for a city</li>
-      <li>or a state</li>
-    </ul>
-  </form>
-<script>
-const endpoint = 'https://gist.githubusercontent.com/Miserlou/c5cd8364bf9b2420bb29/raw/2bf258763cdddd704f8ffd3ea9a3e81d25e2c6f6/cities.json';
+      const getElementList = (dataSet) => {
+        return (
+          dataSet.map((ele) => {
+            return `<li>${ele.city}--${ele.state}</li>`;
+          }) || []
+        );
+      };
 
-</script>
-</body>
+      // get element list from input key
+      const getSuggestedElementList = (text) => {
+        if (!text) return getElementList(data);
+        const lowercaseText = text.toLowerCase();
+        const filteredRes = data.filter((ele) => {
+          const lowercaseCity = ele.city.toLowerCase();
+          const lowercaseState = ele.city.toLowerCase();
+          if (
+            lowercaseCity.includes(lowercaseText) ||
+            lowercaseState.includes(lowercaseText)
+          )
+            return true;
+          return false;
+        });
+        return getElementList(filteredRes);
+      };
+
+      const inputElement = document.getElementsByTagName("input")[0];
+      const ulElement = document.getElementsByClassName("suggestions")[0];
+      inputElement.addEventListener("keypress", (event) => {
+        const targetElement = event.target;
+        const value = targetElement.value;
+        const elementList = getSuggestedElementList(value || "");
+        ulElement.innerHTML = elementList;
+      });
+    </script>
+  </body>
 </html>
